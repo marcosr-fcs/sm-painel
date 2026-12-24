@@ -100,6 +100,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:30px 20px}
 #lanc .abas button{flex:1;min-width:120px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;cursor:pointer}
 #lanc .abas button[aria-selected=true]{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
 #lanc form{display:grid;gap:12px}
+#lanc form[hidden]{display:none}
 #lanc label{display:grid;gap:4px;color:var(--mut);font-size:14px}
 #lanc input,#lanc select{font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#101012;color:var(--txt);width:100%;box-sizing:border-box}
 #lanc .lin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -589,10 +590,18 @@ function mostrar(xlsx) {
  const nomes = XLSX.utils.sheet_to_json(WB.Sheets["Cadastro de Produtos"], { header: 1, defval: null }).slice(1).map(r => r[1] && String(r[1]).trim()).filter(Boolean);
  PRECO = Object.fromEntries(XLSX.utils.sheet_to_json(WB.Sheets["Cadastro de Produtos"], { header: 1, defval: null }).slice(1).filter(r => r[1]).map(r => [String(r[1]).trim(), [Number(r[6]) || 0, Number(r[8]) || Number(r[5]) || 0]]));
  $("listaProdutos").innerHTML = [...new Set(nomes)].sort((a, b) => a.localeCompare(b, "pt-BR")).map(n => `<option value="${esc(n)}">`).join("");
+ CLIENTES = WB.Sheets["Clientes"] ? XLSX.utils.sheet_to_json(WB.Sheets["Clientes"], { header: 1, defval: null }).map(r => r[0] == null ? "" : String(r[0]).trim()).filter(n => n && !/^(nome|clientes?)$/i.test(n)) : [];
+ listarClientes();
  $("trava").style.display = "none"; $("conteudo").hidden = false;
  tudo(); st("Dados da planilha · última venda em " + D.ultima_venda + ".", "ok");
 }
-let PRECO = {};
+let PRECO = {}, CLIENTES = [];
+const chaveNome = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function listarClientes() {
+ const m = new Map(); CLIENTES.forEach(n => { if (!m.has(chaveNome(n))) m.set(chaveNome(n), n); });
+ CLIENTES = [...m.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
+ $("listaClientes").replaceChildren(...CLIENTES.map(n => { const o = document.createElement("option"); o.value = n; return o; }));
+}
 async function carregarSite() {
  try {
   const r = await fetch("dados.bin?t=" + Date.now(), { cache: "no-store" });
@@ -635,6 +644,14 @@ document.querySelectorAll("#lanc .abas button").forEach(b => b.addEventListener(
 const fv = forms.find(f => f.dataset.tipo === "venda"), fe = forms.find(f => f.dataset.tipo === "entrada");
 const sugerirValor = () => { const p = PRECO[fv.produto.value.trim()]; if (p && p[0]) fv.valor.value = (p[0] * (Number(fv.qtd.value) || 1)).toFixed(2); };
 fv.produto.addEventListener("change", sugerirValor); fv.qtd.addEventListener("change", sugerirValor);
+const listaCli = document.createElement("datalist"); listaCli.id = "listaClientes"; document.body.appendChild(listaCli);
+const avisoCli = document.createElement("span"); avisoCli.id = "avisoCliente"; avisoCli.setAttribute("role", "status"); avisoCli.style.cssText = "font-size:13px;color:var(--gold2)";
+fv.cliente.setAttribute("list", "listaClientes"); fv.cliente.placeholder = "Comece a digitar"; fv.cliente.after(avisoCli);
+fv.cliente.addEventListener("change", () => {
+ const v = fv.cliente.value.trim(), c = CLIENTES.find(n => chaveNome(n) === chaveNome(v)), a = $("avisoCliente");
+ if (c) fv.cliente.value = c;
+ a.textContent = !v || !CLIENTES.length ? "" : c ? "✓ Cliente já cadastrado." : "Cliente novo: preencha o telefone abaixo.";
+});
 fe.produto.addEventListener("change", () => { const p = PRECO[fe.produto.value.trim()]; if (p && p[1] && !fe.custo.value) fe.custo.value = p[1].toFixed(2); });
 function novaParcela() {
  const d = document.createElement("div"); d.className = "parc";
@@ -669,6 +686,8 @@ forms.forEach(f => f.addEventListener("submit", async e => {
   await enviarFila(item);
   msg.style.color = "var(--green)"; msg.textContent = "Enviado. Entra na planilha em até 5 minutos (com o PC ligado e o Excel fechado).";
   const data = f.data && f.data.value; f.reset(); if (f.data) f.data.value = data; f.querySelectorAll(".parc").forEach(p => p.remove()); if (f.querySelector(".prazo")) f.querySelector(".prazo").hidden = true;
+  $("avisoCliente").textContent = "";
+  if (item.tipo === "cliente" || item.tipo === "venda") { CLIENTES.push(String(item.nome || item.cliente).trim()); listarClientes(); }
   if (item.tipo === "produto") PRECO[item.nome.trim()] = [Number(item.preco) || 2 * Number(item.custo), Number(item.custo)];
  } catch (err) { msg.style.color = "var(--red)"; msg.textContent = "Não enviou: " + (err.message || err); }
  finally { btn.disabled = false; }
