@@ -95,13 +95,26 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:30px 20px}
  .bar{grid-template-columns:1fr 92px}.bar .trk{grid-column:1/3;grid-row:2}
  .ocultar{display:none}
 }
+
+#lanc .abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+#lanc .abas button{flex:1;min-width:120px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;cursor:pointer}
+#lanc .abas button[aria-selected=true]{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+#lanc form{display:grid;gap:12px}
+#lanc label{display:grid;gap:4px;color:var(--mut);font-size:14px}
+#lanc input,#lanc select{font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#101012;color:var(--txt);width:100%;box-sizing:border-box}
+#lanc .lin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lanc .enviar{background:var(--gold);color:#111;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
+#lanc .msg{min-height:20px;font-size:14px}
+#lanc .parc{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+#lanc .parc button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:10px 12px;cursor:pointer}
+#lanc .mais{background:none;border:1px dashed var(--line);color:var(--gold2);border-radius:10px;padding:10px;cursor:pointer}
 </style>
 </head>
 <body>
 <header>
  <div class="topo">
   <div><h1>S&amp;M Perfumes</h1><p id="gerado"></p></div>
-  <label id="btnAtualizar" class="atualizar" for="arquivo" role="button" tabindex="0">⟳ Atualizar com a planilha</label>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="btnLancar" class="atualizar" type="button">＋ Lançar</button><label id="btnAtualizar" class="atualizar" for="arquivo" role="button" tabindex="0" style="background:var(--card2);color:var(--gold2);box-shadow:none;border:1px solid var(--line)">⟳ Atualizar</label></div>
  </div>
  <p id="status" class="status" role="status"></p>
  <input id="arquivo" class="oculto" type="file" accept=".xlsm,.xlsx,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
@@ -185,6 +198,60 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:30px 20px}
   <p id="tMsg" role="status" style="color:#e88;font-size:14px;min-height:20px;margin-top:12px"></p>
  </form>
 </div>
+<dialog id="lanc" aria-labelledby="lTit" style="max-width:520px;width:calc(100% - 24px)">
+ <div class="mh"><h3 id="lTit">Lançar na planilha</h3><button class="fechar" type="button" onclick="lanc.close()" aria-label="Fechar">Fechar</button></div>
+ <div class="mb">
+  <div class="abas" role="tablist">
+   <button type="button" role="tab" data-aba="venda" aria-selected="true">Venda</button>
+   <button type="button" role="tab" data-aba="entrada" aria-selected="false">Entrada</button>
+   <button type="button" role="tab" data-aba="cliente" aria-selected="false">Cliente</button>
+   <button type="button" role="tab" data-aba="produto" aria-selected="false">Produto</button>
+  </div>
+  <form data-tipo="venda">
+   <div class="lin"><label>Data<input name="data" type="date" required></label><label>Pagamento<select name="pago"><option value="PAGO">Pago</option><option value="A PRAZO">A prazo</option></select></label></div>
+   <label>Cliente<input name="cliente" required autocomplete="off" placeholder="Nome do cliente"></label>
+   <label>Telefone (se for cliente novo)<input name="telefone" inputmode="tel" placeholder="62999999999"></label>
+   <label>Perfume<input name="produto" list="listaProdutos" required autocomplete="off" placeholder="Comece a digitar"></label>
+   <div class="lin"><label>Quantidade<input name="qtd" type="number" min="1" step="1" value="1" required></label><label>Valor total (R$)<input name="valor" type="number" min="0" step="0.01" required></label></div>
+   <div class="prazo" hidden>
+    <label>Entrada paga hoje (R$)<input name="entrada" type="number" min="0" step="0.01" value="0"></label>
+    <div class="parcelas" style="display:grid;gap:8px;margin-top:10px"></div>
+    <button type="button" class="mais" style="margin-top:8px">＋ Parcela</button>
+   </div>
+   <button class="enviar">Lançar venda</button><p class="msg" role="status"></p>
+  </form>
+  <form data-tipo="entrada" hidden>
+   <label>Data<input name="data" type="date" required></label>
+   <label>Perfume<input name="produto" list="listaProdutos" required autocomplete="off" placeholder="Comece a digitar"></label>
+   <div class="lin"><label>Quantidade<input name="qtd" type="number" min="1" step="1" value="1" required></label><label>Custo por unidade (R$)<input name="custo" type="number" min="0" step="0.01" required></label></div>
+   <label>Fornecedor / observação<input name="obs" placeholder="JOSE"></label>
+   <button class="enviar">Lançar entrada</button><p class="msg" role="status"></p>
+  </form>
+  <form data-tipo="cliente" hidden>
+   <label>Nome<input name="nome" required></label>
+   <label>Telefone<input name="telefone" inputmode="tel" required placeholder="62999999999"></label>
+   <button class="enviar">Cadastrar cliente</button><p class="msg" role="status"></p>
+  </form>
+  <form data-tipo="produto" hidden>
+   <label>Nome do perfume<input name="nome" required></label>
+   <div class="lin"><label>Tipo<select name="tipo"><option>Perfume</option><option>Creme</option><option>Body Splash</option><option>Kit</option><option>Miniatura</option></select></label>
+   <label>Gênero<select name="genero"><option>Masculino</option><option>Feminino</option><option>Unissex</option></select></label></div>
+   <div class="lin"><label>Volume<input name="volume" placeholder="100ml"></label><label>Custo (R$)<input name="custo" type="number" min="0" step="0.01" required></label></div>
+   <label>Preço de venda (R$)<input name="preco" type="number" min="0" step="0.01" placeholder="Vazio = 2 × custo"></label>
+   <button class="enviar">Cadastrar produto</button><p class="msg" role="status"></p>
+  </form>
+  <p style="color:var(--mut);font-size:13px;margin-top:14px">O lançamento vai criptografado para a fila. Seu PC grava na planilha em até 5 minutos, quando o Excel estiver fechado.</p>
+ </div>
+</dialog>
+<dialog id="chaveDlg" aria-labelledby="cTit" style="max-width:420px;width:calc(100% - 24px)">
+ <div class="mh"><h3 id="cTit">Chave para lançar</h3><button class="fechar" type="button" onclick="chaveDlg.close()" aria-label="Fechar">Fechar</button></div>
+ <form class="mb" id="fChave" style="display:grid;gap:12px">
+  <p style="color:var(--mut);font-size:14px;margin:0">Cole a chave do GitHub que só pode mexer no site (começa com github_pat_). Ela fica guardada só neste aparelho.</p>
+  <input id="chaveGH" type="password" autocomplete="off" required style="font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#101012;color:var(--txt)">
+  <button class="atualizar" type="submit">Salvar chave</button>
+ </form>
+</dialog>
+<datalist id="listaProdutos"></datalist>
 
 
 <dialog id="det" aria-labelledby="dNome">
@@ -490,12 +557,11 @@ addEventListener("drop", async e => {
 });
 $("arquivo").onchange = async e => { const f = e.target.files[0]; if (!f) { st(""); return; } try { await processar(f); } catch(err){ st("Não consegui ler a planilha: " + (err.message || err), "erro"); } e.target.value = ""; };
 </script>
-
 <script>
-/* Site: os dados chegam criptografados (dados.bin). Só abrem com a senha do Marcos. */
-const ITER = 200000, CHAVE_LS = "smSiteChave";
+/* Site: os dados chegam criptografados (dados.bin) e só abrem com a senha. Os lançamentos vão criptografados para a pasta fila/. */
+const ITER = 200000, CHAVE_LS = "smSiteChave", GH_LS = "smSiteGH";
 const hex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join(""), unhex = s => new Uint8Array(s.match(/../g).map(x => parseInt(x, 16)));
-let BIN = null;
+let BIN = null, SENHA = null, WB = null;
 async function derivar(senha, salt) {
  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: ITER, hash: "SHA-256" }, base, 512));
@@ -508,23 +574,36 @@ async function decifrar(bits, buf) {
  const ka = await crypto.subtle.importKey("raw", bits.slice(0, 32), { name: "AES-CBC" }, false, ["decrypt"]);
  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CBC", iv }, ka, ct));
 }
+async function cifrar(senha, dados) {
+ const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(16)), bits = await derivar(senha, salt);
+ const ka = await crypto.subtle.importKey("raw", bits.slice(0, 32), { name: "AES-CBC" }, false, ["encrypt"]);
+ const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-CBC", iv }, ka, dados));
+ const kh = await crypto.subtle.importKey("raw", bits.slice(32), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+ const msg = new Uint8Array(32 + ct.length); msg.set(salt, 0); msg.set(iv, 16); msg.set(ct, 32);
+ const mac = new Uint8Array(await crypto.subtle.sign("HMAC", kh, msg));
+ const out = new Uint8Array(64 + ct.length); out.set(salt, 0); out.set(iv, 16); out.set(mac, 32); out.set(ct, 64); return out;
+}
 function mostrar(xlsx) {
- const wb = XLSX.read(xlsx, { type: "array", cellDates: true });
- D = montarPainel(wb); D.ts = Date.now();
+ WB = XLSX.read(xlsx, { type: "array", cellDates: true });
+ D = montarPainel(WB); D.ts = Date.now();
+ const nomes = XLSX.utils.sheet_to_json(WB.Sheets["Cadastro de Produtos"], { header: 1, defval: null }).slice(1).map(r => r[1] && String(r[1]).trim()).filter(Boolean);
+ PRECO = Object.fromEntries(XLSX.utils.sheet_to_json(WB.Sheets["Cadastro de Produtos"], { header: 1, defval: null }).slice(1).filter(r => r[1]).map(r => [String(r[1]).trim(), [Number(r[6]) || 0, Number(r[8]) || Number(r[5]) || 0]]));
+ $("listaProdutos").innerHTML = [...new Set(nomes)].sort((a, b) => a.localeCompare(b, "pt-BR")).map(n => `<option value="${esc(n)}">`).join("");
  $("trava").style.display = "none"; $("conteudo").hidden = false;
  tudo(); st("Dados da planilha · última venda em " + D.ultima_venda + ".", "ok");
 }
+let PRECO = {};
 async function carregarSite() {
  try {
   const r = await fetch("dados.bin?t=" + Date.now(), { cache: "no-store" });
   if (!r.ok) throw new Error("os dados ainda não chegaram (" + r.status + ")");
   BIN = new Uint8Array(await r.arrayBuffer());
   const salvo = JSON.parse(localStorage.getItem(CHAVE_LS) || "null");
+  if (salvo && salvo.senha) SENHA = salvo.senha;
   if (salvo && salvo.salt === hex(BIN.slice(0, 16))) { const x = await decifrar(unhex(salvo.bits), BIN); if (x) return mostrar(x); }
   if (salvo) {
-   // O PC gera um sal novo a cada envio: refaz a chave com a senha guardada só se o usuário pediu para lembrar.
    if (salvo.senha) { const bits = await derivar(salvo.senha, BIN.slice(0, 16)); const x = await decifrar(bits, BIN); if (x) { localStorage.setItem(CHAVE_LS, JSON.stringify({ salt: hex(BIN.slice(0, 16)), bits: hex(bits), senha: salvo.senha })); return mostrar(x); } }
-   localStorage.removeItem(CHAVE_LS);
+   localStorage.removeItem(CHAVE_LS); SENHA = null;
   }
   $("trava").style.display = "flex"; $("senha").focus();
  } catch (e) { $("tMsg").textContent = "Não consegui carregar: " + (e.message || e); }
@@ -534,10 +613,68 @@ $("fTrava").addEventListener("submit", async e => {
  $("tMsg").style.color = "#bbb"; $("tMsg").textContent = "Abrindo…";
  const senha = $("senha").value, bits = await derivar(senha, BIN.slice(0, 16)), x = await decifrar(bits, BIN);
  if (!x) { $("tMsg").style.color = "#e88"; $("tMsg").textContent = "Senha errada."; return; }
+ SENHA = senha;
  if ($("lembrar").checked) localStorage.setItem(CHAVE_LS, JSON.stringify({ salt: hex(BIN.slice(0, 16)), bits: hex(bits), senha }));
  $("senha").value = ""; $("tMsg").textContent = ""; mostrar(x);
 });
+
+/* ---------- Lançar ---------- */
+const hojeISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const forms = [...document.querySelectorAll("#lanc form")];
+function abrirLancar() {
+ if (!localStorage.getItem(GH_LS)) { chaveDlg.showModal(); return; }
+ forms.forEach(f => { if (f.data && !f.data.value) f.data.value = hojeISO(); });
+ lanc.showModal();
+}
+$("btnLancar").addEventListener("click", abrirLancar);
+$("fChave").addEventListener("submit", e => { e.preventDefault(); const v = $("chaveGH").value.trim(); if (!v) return; localStorage.setItem(GH_LS, v); $("chaveGH").value = ""; chaveDlg.close(); abrirLancar(); });
+document.querySelectorAll("#lanc .abas button").forEach(b => b.addEventListener("click", () => {
+ document.querySelectorAll("#lanc .abas button").forEach(x => x.setAttribute("aria-selected", x === b));
+ forms.forEach(f => f.hidden = f.dataset.tipo !== b.dataset.aba);
+}));
+const fv = forms.find(f => f.dataset.tipo === "venda"), fe = forms.find(f => f.dataset.tipo === "entrada");
+const sugerirValor = () => { const p = PRECO[fv.produto.value.trim()]; if (p && p[0]) fv.valor.value = (p[0] * (Number(fv.qtd.value) || 1)).toFixed(2); };
+fv.produto.addEventListener("change", sugerirValor); fv.qtd.addEventListener("change", sugerirValor);
+fe.produto.addEventListener("change", () => { const p = PRECO[fe.produto.value.trim()]; if (p && p[1] && !fe.custo.value) fe.custo.value = p[1].toFixed(2); });
+function novaParcela() {
+ const d = document.createElement("div"); d.className = "parc";
+ d.innerHTML = '<label>Valor (R$)<input type="number" min="0" step="0.01" required data-p="valor"></label><label>Vencimento<input type="date" required data-p="venc"></label><button type="button" aria-label="Tirar parcela">✕</button>';
+ d.querySelector("button").onclick = () => d.remove();
+ fv.querySelector(".parcelas").appendChild(d);
+}
+fv.querySelector(".mais").addEventListener("click", novaParcela);
+fv.pago.addEventListener("change", () => { const p = fv.pago.value === "A PRAZO"; fv.querySelector(".prazo").hidden = !p; if (p && !fv.querySelector(".parc")) novaParcela(); fv.querySelectorAll(".parc input").forEach(i => i.required = p); });
+async function enviarFila(item) {
+ if (!SENHA) throw new Error("abra o painel com a senha de novo");
+ const token = localStorage.getItem(GH_LS); if (!token) throw new Error("falta a chave do GitHub");
+ const dono = location.hostname.split(".")[0], nome = "fila/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".bin";
+ const bin = await cifrar(SENHA, new TextEncoder().encode(JSON.stringify(item)));
+ let b64 = ""; for (let i = 0; i < bin.length; i += 0x8000) b64 += String.fromCharCode.apply(null, bin.subarray(i, i + 0x8000)); b64 = btoa(b64);
+ const r = await fetch(`https://api.github.com/repos/${dono}/sm-painel/contents/${nome}`, { method: "PUT", headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }, body: JSON.stringify({ message: "Lançamento", content: b64 }) });
+ if (r.status === 401 || r.status === 403) { localStorage.removeItem(GH_LS); throw new Error("a chave do GitHub foi recusada. Toque em Lançar e cole a chave de novo"); }
+ if (!r.ok) throw new Error("o GitHub respondeu " + r.status);
+}
+forms.forEach(f => f.addEventListener("submit", async e => {
+ e.preventDefault();
+ const msg = f.querySelector(".msg"), btn = f.querySelector(".enviar"), d = Object.fromEntries(new FormData(f).entries());
+ const item = { tipo: f.dataset.tipo, criado: new Date().toISOString(), ...d };
+ if (item.tipo === "venda" && item.pago === "A PRAZO") {
+  item.parcelas = [...f.querySelectorAll(".parc")].map(p => ({ valor: Number(p.querySelector('[data-p=valor]').value), venc: p.querySelector('[data-p=venc]').value }));
+  const soma = item.parcelas.reduce((a, p) => a + p.valor, 0) + (Number(item.entrada) || 0);
+  if (Math.abs(soma - Number(item.valor)) > 0.01 && !confirm("Entrada + parcelas somam R$ " + soma.toFixed(2) + ", mas o valor da venda é R$ " + Number(item.valor).toFixed(2) + ". Lançar assim mesmo?")) return;
+ }
+ if ((item.tipo === "venda" || item.tipo === "entrada") && !PRECO[String(item.produto).trim()]) { msg.style.color = "var(--red)"; msg.textContent = "Esse perfume não está no cadastro. Cadastre na aba Produto primeiro."; return; }
+ btn.disabled = true; msg.style.color = "var(--mut)"; msg.textContent = "Enviando…";
+ try {
+  await enviarFila(item);
+  msg.style.color = "var(--green)"; msg.textContent = "Enviado. Entra na planilha em até 5 minutos (com o PC ligado e o Excel fechado).";
+  const data = f.data && f.data.value; f.reset(); if (f.data) f.data.value = data; f.querySelectorAll(".parc").forEach(p => p.remove()); if (f.querySelector(".prazo")) f.querySelector(".prazo").hidden = true;
+  if (item.tipo === "produto") PRECO[item.nome.trim()] = [Number(item.preco) || 2 * Number(item.custo), Number(item.custo)];
+ } catch (err) { msg.style.color = "var(--red)"; msg.textContent = "Não enviou: " + (err.message || err); }
+ finally { btn.disabled = false; }
+}));
 carregarSite();
+
 </script>
 </body>
 </html>
