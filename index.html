@@ -615,10 +615,11 @@ function mostrar(xlsx) {
  $("listaProdutos").innerHTML = [...new Set(nomes)].sort((a, b) => a.localeCompare(b, "pt-BR")).map(n => `<option value="${esc(n)}">`).join("");
  CLIENTES = WB.Sheets["Clientes"] ? XLSX.utils.sheet_to_json(WB.Sheets["Clientes"], { header: 1, defval: null }).map(r => r[0] == null ? "" : String(r[0]).trim()).filter(n => n && !/^(nome|clientes?)$/i.test(n)) : [];
  listarClientes();
+ const ac = WB.Sheets["Acesso"]; CHAVE = ac && ac.A1 ? String(ac.A1.v).trim() : ""; if (CHAVE) localStorage.removeItem(GH_LS);
  const primeira = $("conteudo").hidden, abrir = () => { $("trava").style.display = "none"; $("conteudo").hidden = false; tudo(); st("Última venda na planilha: " + D.ultima_venda + ".", "ok"); };
  if (primeira && document.startViewTransition && !matchMedia("(prefers-reduced-motion:reduce)").matches) { document.documentElement.classList.add("aba"); const t = document.startViewTransition(abrir); t.ready.catch(() => {}); t.finished.catch(() => {}).then(() => document.documentElement.classList.remove("aba")); } else abrir();
 }
-let PRECO = {}, CLIENTES = [];
+let PRECO = {}, CLIENTES = [], CHAVE = "";
 const chaveNome = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 function listarClientes() {
  const m = new Map(); CLIENTES.forEach(n => { if (!m.has(chaveNome(n))) m.set(chaveNome(n), n); });
@@ -657,7 +658,7 @@ let perfumeEsperando = "";
 function prepararLancar() { forms.forEach(f => { if (f.data && !f.data.value) f.data.value = hojeISO(); }); }
 function abrirLancar(perfume) {
  perfumeEsperando = perfume || "";
- if (!localStorage.getItem(GH_LS)) { chaveDlg.showModal(); return; }
+ if (!CHAVE && !localStorage.getItem(GH_LS)) { chaveDlg.showModal(); return; }
  if (perfumeEsperando) { document.querySelector('#lanc [data-aba="venda"]').click(); fv.produto.value = perfumeEsperando; sugerirValor(); }
  irPara("#/lancar");
 }
@@ -689,11 +690,12 @@ fv.querySelector(".mais").addEventListener("click", novaParcela);
 fv.pago.addEventListener("change", () => { const p = fv.pago.value === "A PRAZO"; fv.querySelector(".prazo").hidden = !p; if (p && !fv.querySelector(".parc")) novaParcela(); fv.querySelectorAll(".parc input").forEach(i => i.required = p); });
 async function enviarFila(item) {
  if (!SENHA) throw new Error("abra o painel com a senha de novo");
- const token = localStorage.getItem(GH_LS); if (!token) throw new Error("falta a chave do GitHub");
+ const token = CHAVE || localStorage.getItem(GH_LS), repo = CHAVE ? "sm-fila" : "sm-painel"; if (!token) throw new Error("falta a chave do GitHub");
  const dono = location.hostname.split(".")[0], nome = "fila/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".bin";
  const bin = await cifrar(SENHA, new TextEncoder().encode(JSON.stringify(item)));
  let b64 = ""; for (let i = 0; i < bin.length; i += 0x8000) b64 += String.fromCharCode.apply(null, bin.subarray(i, i + 0x8000)); b64 = btoa(b64);
- const r = await fetch(`https://api.github.com/repos/${dono}/sm-painel/contents/${nome}`, { method: "PUT", headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }, body: JSON.stringify({ message: "Lançamento", content: b64 }) });
+ const r = await fetch(`https://api.github.com/repos/${dono}/${repo}/contents/${nome}`, { method: "PUT", headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }, body: JSON.stringify({ message: "Lançamento", content: b64 }) });
+ if (CHAVE && [401, 403, 404].includes(r.status)) throw new Error("a chave da fila venceu ou foi cancelada. No PC, apague o chave_lancar.txt e rode LANCAR_SO_COM_SENHA.bat de novo");
  if (r.status === 401 || r.status === 403) { localStorage.removeItem(GH_LS); throw new Error("a chave do GitHub foi recusada. Toque em Lançar e cole a chave de novo"); }
  if (!r.ok) throw new Error("o GitHub respondeu " + r.status);
 }
