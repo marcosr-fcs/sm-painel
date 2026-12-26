@@ -629,7 +629,17 @@ function listarClientes() {
  const m = new Map(); CLIENTES.forEach(n => { if (!m.has(chaveNome(n))) m.set(chaveNome(n), n); });
  CLIENTES = [...m.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
+/* O navegador guarda a página por uns minutos: confere se saiu versão nova e, se saiu, recarrega uma vez. */
+const VERSAO = "84c4745f1f44";
+async function paginaNova() {
+ try {
+  const t = await (await fetch(location.pathname + location.search, { cache: "no-cache" })).text(), m = t.match(/const VERSAO = "(\w+)"/);
+  if (m && m[1] !== VERSAO && sessionStorage.getItem("smVersao") !== m[1]) { sessionStorage.setItem("smVersao", m[1]); location.reload(); return true; }
+ } catch (e) {}
+ return false;
+}
 async function carregarSite() {
+ if (await paginaNova()) return;
  try {
   const r = await fetch("dados.bin?t=" + Date.now(), { cache: "no-store" });
   if (!r.ok) throw new Error("os dados ainda não chegaram (" + r.status + ")");
