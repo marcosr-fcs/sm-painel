@@ -65,6 +65,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lin-item .x{text-align:right;font-weight:700;line-height:1.2}
 .lin-item .x small{font-weight:500}
 .lin-item::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:-4px}
+button.lin-item{width:100%;background:none;border-width:0 0 1px;text-align:left}
+.x .acao{color:var(--gold2);text-decoration:underline;text-underline-offset:3px}.x .ok{color:var(--green)}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.opc input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px}
+.opc span{display:grid;place-items:center;min-height:48px;border:1px solid var(--line);border-radius:12px;font-weight:600;cursor:pointer}
+.opc input:checked+span{background:var(--gold);color:var(--tinta);border-color:var(--gold)}
+.opc input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
+#bxParte label{display:grid;gap:5px;color:var(--mut);font-size:14px;margin-bottom:12px}
+#bxMsg{min-height:22px;font-size:15px;margin:4px 0 10px}
+.atualizar:disabled{opacity:.5}
 .ini{width:42px;height:42px;border-radius:50%;background:var(--card2);color:var(--gold2);display:grid;place-items:center;font:600 18px "Reem Kufi"}
 .mais-l{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:var(--gold2);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .vazio{padding:22px 0;color:var(--mut)}
@@ -194,6 +204,11 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <div class="busca"><div><input id="fCli" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"></div></div>
   <div class="corpo"><div class="lista larga" id="listaCli"></div></div>
  </section>
+ <section class="pg" id="pg-receber" hidden>
+  <div class="campo"><div class="corpo" style="padding-bottom:18px"><div class="topo"><h1 style="font-size:34px">A receber</h1><button class="bt" id="btnAtRec" type="button">Atualizar</button></div><p class="num" id="totRec" style="font-size:clamp(40px,12vw,64px);font-weight:700;margin-top:6px"></p><p id="contRec" style="font-weight:500"></p><p data-status role="status" style="font-size:14px;min-height:20px;margin-top:6px"></p></div></div>
+  <div class="busca"><div><input id="fRec" type="search" placeholder="Buscar cliente ou perfume" aria-label="Buscar cliente ou perfume em aberto"></div></div>
+  <div class="corpo" id="listaRec"></div>
+ </section>
  <section class="pg" id="lanc" hidden>
   <div class="campo"><div class="corpo" style="padding-bottom:18px"><h1 style="font-size:34px;padding-top:8px">Lançar na planilha</h1></div></div>
   <div class="corpo">
@@ -244,7 +259,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <a href="#/" data-aba-nav="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Início</a>
   <a href="#/perfumes" data-aba-nav="perfumes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9.5 3h5v4h-5zM5 10l3-3h8l3 3v11H5zM5 14.500h14"/></svg>Perfumes</a>
   <button id="btnLancar" type="button" aria-label="Lançar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
-  <a href="#/acoes" data-aba-nav="acoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>Ações</a>
+  <a href="#/receber" data-aba-nav="receber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.500h18v11H3z"/><circle cx="12" cy="12" r="2.600"/><path d="M6 12h.01M18 12h.01"/></svg>Receber</a>
   <a href="#/clientes" data-aba-nav="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>Clientes</a>
  </div></nav>
 </main>
@@ -265,6 +280,16 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <p class="mut" style="font-size:15px">Cole a chave do GitHub que só pode mexer no site (começa com github_pat_). Ela fica guardada só neste aparelho.</p>
   <input id="chaveGH" type="password" autocomplete="off" required aria-label="Chave do GitHub">
   <button class="atualizar" type="submit">Salvar chave</button>
+ </form>
+</dialog>
+<dialog id="baixaDlg" aria-labelledby="bxTit" style="max-width:440px;width:calc(100% - 24px)">
+ <div class="mh"><h3 id="bxTit" style="font-size:21px;color:var(--gold2)">Dar baixa</h3><button class="fechar" type="button" onclick="baixaDlg.close()">Fechar</button></div>
+ <form class="mb" id="fBaixa">
+  <p id="bxQuem" style="font-weight:600;font-size:18px"></p><p id="bxOque" class="mut"></p>
+  <div class="opc"><label><input type="radio" name="modo" value="tudo" checked><span>Pagou tudo</span></label><label><input type="radio" name="modo" value="parte"><span>Pagou uma parte</span></label></div>
+  <div id="bxParte" hidden><label>Quanto recebeu (R$)<input id="bxValor" type="number" min="0.01" step="0.01" inputmode="decimal"></label><label>Vencimento do restante<input id="bxVenc" type="date"></label></div>
+  <p id="bxMsg" role="status"></p>
+  <button class="atualizar" id="bxOk" type="submit" style="width:100%"></button>
  </form>
 </dialog>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -397,6 +422,7 @@ function montarPainel(wb, hojeArg) {
 if (typeof module !== "undefined") module.exports = { montarPainel };
 </script>
 <script>/* Páginas do painel do site e as transições entre elas. Só lê os dados; quem grava é o site_extra.js. */
+let RECEB = null;   /* em aberto na aba A receber; null = o PC ainda não enviou essa aba */
 let D = null, V = [], MES = {}, CLI = {}, porNome = {}, porChave = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -408,7 +434,7 @@ const nk = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u0
 const ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), dm = d => d.toLocaleDateString("pt-BR");
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const nomeMes = k => MESES[+k.slice(5) - 1], cap = s => s[0].toUpperCase() + s.slice(1), curto = k => nomeMes(k).slice(0, 3);
-const st = (t, c) => { AVISO = [t, c || ""]; const e = $("status"); if (e) { e.textContent = t; e.className = c || ""; } };
+const st = (t, c) => { AVISO = [t, c || ""]; document.querySelectorAll("#status,[data-status]").forEach(e => { e.textContent = t; e.className = c || ""; }); };
 let AVISO = ["", ""];
 
 /* ---------- Frasco: a altura do líquido é sempre um valor (0 a 1) ---------- */
@@ -440,6 +466,14 @@ function preparar() {
  V.forEach(v => { const m = mes(v.k); m.fat += v.val; m.un += v.qtd; m.v.push(v); const c = CLI[nk(v.cli)] || (CLI[nk(v.cli)] = { nome: v.cli, fat: 0, un: 0, v: [] }); c.fat += v.val; c.un += v.qtd; c.v.push(v); });
  linhas("Financeiro").forEach(r => mes(ym(r[0])).lucro += num(r[5]));
 }
+function prepararReceber() {
+ const s = WB.Sheets["A receber"]; if (!s) { RECEB = null; return; }
+ RECEB = XLSX.utils.sheet_to_json(s, { header: 1, raw: true, defval: null }).slice(1).filter(r => r[0] && typeof r[2] === "number").map(r => ({ cli: String(r[0]), prod: String(r[1] || ""), val: r[2], venc: r[3] ? String(r[3]) : "" })).sort((a, b) => (a.venc || "9").localeCompare(b.venc || "9"));
+ RECEB.forEach(x => { x.k = [nk(x.cli), nk(x.prod), x.val, x.venc].join("|"); x.dias = x.venc ? Math.round((new Date(x.venc + "T12:00") - new Date().setHours(12, 0, 0, 0)) / 864e5) : null; });
+}
+const vencido = x => x.dias != null && x.dias < 0, soma = l => l.reduce((a, x) => a + x.val, 0);
+/* Baixas já enviadas que o PC ainda não gravou (ficam só neste aparelho, por até 1 dia). */
+const lerBaixas = () => { try { return JSON.parse(localStorage.getItem("smBaixas") || "[]").filter(b => Date.now() - b.ts < 864e5); } catch (e) { return []; } };
 const pedidos = v => new Set(v.map(x => x.d.toDateString() + nk(x.cli))).size;
 function ultimosMeses() { const h = new Date(), o = []; for (let i = 5; i >= 0; i--) { const k = ym(new Date(h.getFullYear(), h.getMonth() - i, 1)); o.push(MES[k] || { k, fat: 0, un: 0, lucro: 0, v: [] }); } return o; }
 const mil = v => v >= 1000 ? (v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : N(v);
@@ -450,6 +484,8 @@ const item = (p, x, sub) => `<a class="lin-item" href="${url("perfume", p.nome)}
 const venda = (v, por) => { const p = por === "cli" ? null : porNome[v.prod], href = p ? url("perfume", v.prod) : por === "cli" ? url("cliente", nk(v.cli)) : "";
  const dentro = `${p ? frP(p) : `<span class="ini">${esc((por === "cli" ? v.cli : v.prod)[0] || "?")}</span>`}<span><b>${esc(por === "cli" ? v.cli : v.prod)}</b><small>${dm(v.d)}${v.qtd > 1 ? " · " + N(v.qtd) + " un." : ""}${por === "mes" ? " · " + esc(v.cli) : ""}</small></span><span class="x">${R(v.val)}</span>`;
  return href ? `<a class="lin-item" href="${href}">${dentro}</a>` : `<div class="lin-item">${dentro}</div>`; };
+const quando = x => x.dias == null ? "sem vencimento" : dm(new Date(x.venc + "T12:00")) + (x.dias < 0 ? " · venceu há " + plural(-x.dias, "dia", "dias") : x.dias === 0 ? " · vence hoje" : " · em " + plural(x.dias, "dia", "dias"));
+const divida = x => { const b = lerBaixas().find(b => b.k === x.k); return `<button type="button" class="lin-item" data-baixa="${RECEB.indexOf(x)}"><span class="ini">${esc(x.cli[0])}</span><span><b>${esc(x.cli)}</b><small>${esc(x.prod)}</small><small class="${vencido(x) ? "red" : ""}">${quando(x)}</small></span><span class="x">${Number.isInteger(x.val) ? R(x.val) : R2(x.val)}<small class="${b ? "ok" : "acao"}">${b ? "baixa enviada" : "dar baixa"}</small></span></button>`; };
 const nums = l => `<div class="nums">${l.map(([a, b, c, r]) => `<div><span>${a}</span><p class="num${r ? " red" : ""}">${b}</p>${c ? `<small>${c}</small>` : ""}</div>`).join("")}</div>`;
 const VOLTAR = `<button class="bt" type="button" data-voltar><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>`;
 const baixa = p => p.margem != null && p.margem < D.margem_alerta;
@@ -458,7 +494,7 @@ const xParado = p => N(p.dias) + " dias" + (p.nunca ? "<small>nunca vendeu</smal
 
 /* ---------- Páginas ---------- */
 function pgInicio() {
- const M = ultimosMeses(), m = M[5], a = M[4], mx = Math.max(1, ...M.map(x => x.fat)), k = D.kpi;
+ const M = ultimosMeses(), m = M[5], a = M[4], mx = Math.max(1, ...M.map(x => x.fat)), k = D.kpi, at = (RECEB || []).filter(vencido);
  $("pg-inicio").innerHTML = `
  <div class="campo"><div class="corpo">
   <div class="topo"><span class="marca">S&amp;M Perfumes</span><button class="bt" id="btnAtualizar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 4v7h-7"/></svg>Atualizar</button></div>
@@ -468,6 +504,9 @@ function pgInicio() {
   <div class="pe" aria-hidden="true">${M.map(x => `<span class="${x === m ? "ag" : ""}">${curto(x.k)}</span>`).join("")}</div>
  </div></div>
  <div class="corpo">
+  <h2>Para cuidar</h2><div class="lista larga">
+  <a class="lin-item" href="#/receber"><span class="ini">R$</span><span><b>A receber</b><small>${RECEB ? (at.length ? `<span class="red">${plural(at.length, "vencido", "vencidos")}, ${R(soma(at))}</span>` : "nada vencido") : "chega no próximo envio do PC"}</small></span><span class="x">${RECEB ? R(soma(RECEB)) : "—"}</span></a>
+  <a class="lin-item" href="#/acoes"><span class="ini">!</span><span><b>Repor, promover e combos</b><small>${plural(D.repor.length, "perfume", "perfumes")} para repor, ${N(D.promover.length)} para promover</small></span><span class="x"></span></a></div>
   <h2>Desde o começo</h2><p class="mut">Tudo o que está registrado na planilha.</p>
   ${nums([["Total vendido", R(k.fat), plural(k.unidades, "item", "itens") + " em " + plural(k.pedidos, "pedido", "pedidos")], ["Lucro", R(k.lucro), "margem média de " + P(k.margem)], ["Ticket médio", R(k.ticket), "por pedido (cliente + dia)"], ["Em estoque", plural(k.estoque, "item", "itens"), R(k.estoque_custo) + " de custo, " + R(k.estoque_venda) + " a preço de tabela"]])}
   <div class="duas"><div><h2>Mais vendidos</h2><div class="lista">${maisVend([...D.produtos]).slice(0, 5).map(p => item(p, N(p.un) + "<small>vendidos</small>")).join("")}</div><a class="mais-l" href="#/perfumes" data-ordem="un">Ver o ranking completo</a></div>
@@ -518,9 +557,10 @@ function pgMes(k) {
 }
 function pgCliente(id) {
  const c = CLI[id]; if (!c) return naoAchei("Esse cliente ainda não tem compra registrada.");
- const n = pedidos(c.v);
+ const n = pedidos(c.v), ab = (RECEB || []).filter(x => nk(x.cli) === id);
  $("pg-detalhe").innerHTML = cabeca("#241c12", "#f6efe0", `<div style="padding:16px 0 26px"><h1 style="font-size:clamp(30px,9vw,52px)">${esc(c.nome)}</h1><p style="margin-top:8px">Última compra em ${dm(c.v[0].d)}.</p></div>`) + `
  <div class="corpo">${nums([["Total comprado", R(c.fat)], ["Pedidos", N(n)], ["Itens", N(c.un)], ["Ticket médio", R(c.fat / n)]])}
+ ${ab.length ? `<h2>Em aberto</h2><p class="mut">Total de ${R(soma(ab))}.</p><div class="lista larga">${ab.map(divida).join("")}</div>` : ""}
  <h2>Compras</h2><div class="lista larga">${c.v.map(v => venda(v, "prod")).join("")}</div></div>`;
 }
 function naoAchei(t) { $("pg-detalhe").innerHTML = cabeca("#241c12", "#f6efe0", `<div style="padding:16px 0 26px"><h1 style="font-size:32px">Não encontrei</h1><p style="margin-top:8px">${esc(t)}</p></div>`); }
@@ -528,6 +568,13 @@ function pgClientes() {
  const b = nk($("fCli").value), T = Object.entries(CLI), L = T.filter(([k]) => !b || k.includes(b)).sort((x, y) => y[1].fat - x[1].fat);
  $("contCli").textContent = `${N(L.length)} de ${plural(T.length, "cliente", "clientes")} com compra, de quem mais comprou para quem menos comprou`;
  $("listaCli").innerHTML = L.map(([k, c]) => `<a class="lin-item" href="${url("cliente", k)}"><span class="ini">${esc(c.nome[0])}</span><span><b>${esc(c.nome)}</b><small>última compra em ${dm(c.v[0].d)}</small></span><span class="x">${R(c.fat)}<small>${plural(c.un, "item", "itens")}</small></span></a>`).join("") || '<p class="vazio">Nenhum cliente com esse nome.</p>';
+}
+function pgReceber() {
+ const b = nk($("fRec").value), L = (RECEB || []).filter(x => !b || nk(x.cli).includes(b) || nk(x.prod).includes(b)), at = L.filter(vencido), av = L.filter(x => !vencido(x));
+ $("totRec").textContent = RECEB ? R(soma(L)) : "—";
+ $("contRec").textContent = !RECEB ? "Os dados chegam no próximo envio do PC." : `${plural(L.length, "parcela", "parcelas")} de ${plural(new Set(L.map(x => nk(x.cli))).size, "cliente", "clientes")}` + (at.length ? `, ${R(soma(at))} em atraso` : ", nada em atraso");
+ const bloco = (t, l) => l.length ? `<h2>${t}</h2><p class="mut">${R(soma(l))}</p><div class="lista larga">${l.map(divida).join("")}</div>` : "";
+ $("listaRec").innerHTML = bloco("Vencidos", at) + bloco("A vencer", av) || `<p class="vazio">${!RECEB ? "" : b ? "Ninguém devendo com esse nome." : "Ninguém está devendo."}</p>`;
 }
 function pgAcoes() {
  const bloco = (t, l, regra, vazio) => `<h2>${t}</h2><div class="lista larga">${l || `<p class="vazio">${vazio}</p>`}</div><p class="regra">${regra}</p>`;
@@ -538,13 +585,13 @@ function pgAcoes() {
 }
 
 /* ---------- Rotas e transições ---------- */
-const PAGS = { inicio: "pg-inicio", perfumes: "pg-perfumes", acoes: "pg-acoes", clientes: "pg-clientes", lancar: "lanc" };
+const PAGS = { inicio: "pg-inicio", perfumes: "pg-perfumes", acoes: "pg-acoes", clientes: "pg-clientes", receber: "pg-receber", lancar: "lanc" };
 const rota = () => { const [t, ...r] = location.hash.replace(/^#\/?/, "").split("/"); let id = r.join("/"); try { id = decodeURIComponent(id); } catch (e) {} return { t: t || "inicio", id }; };
 function desenhar() {
  const { t, id } = rota(), sec = PAGS[t] || "pg-detalhe";
  document.querySelectorAll(".pg").forEach(s => s.hidden = s.id !== sec);
- ({ inicio: pgInicio, perfumes: pgPerfumes, acoes: pgAcoes, clientes: pgClientes, lancar: () => { if (typeof prepararLancar === "function") prepararLancar(); }, perfume: () => pgPerfume(id), mes: () => pgMes(id), cliente: () => pgCliente(id) }[t] || (() => naoAchei("Essa página não existe.")))();
- const aba = { perfume: "perfumes", mes: "inicio", cliente: "clientes" }[t] || t;
+ ({ inicio: pgInicio, perfumes: pgPerfumes, acoes: pgAcoes, clientes: pgClientes, receber: pgReceber, lancar: () => { if (typeof prepararLancar === "function") prepararLancar(); }, perfume: () => pgPerfume(id), mes: () => pgMes(id), cliente: () => pgCliente(id) }[t] || (() => naoAchei("Essa página não existe.")))();
+ const aba = { perfume: "perfumes", mes: "inicio", cliente: "clientes", acoes: "inicio" }[t] || t;
  document.querySelectorAll("[data-aba-nav]").forEach(a => a.dataset.abaNav === aba ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
 /* O frasco da linha tocada "voa" até a página do perfume ou do mês, e volta para a linha. */
@@ -579,14 +626,16 @@ addEventListener("popstate", e => {
 document.addEventListener("click", e => {
  if (e.target.closest("[data-voltar]")) { if (indice > 0) history.back(); else irPara("#/"); return; }
  const vend = e.target.closest("[data-vender]"); if (vend) return abrirLancar(vend.dataset.vender);
+ const bx = e.target.closest("[data-baixa]"); if (bx) return abrirBaixa(RECEB[+bx.dataset.baixa]);
  const o = e.target.closest("[data-o]"); if (o) { const x = $("ordens").scrollLeft; ordem = o.dataset.o; pgPerfumes(); $("ordens").scrollLeft = x; return; }
  const a = e.target.closest('a[href^="#/"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
  e.preventDefault(); if (a.dataset.ordem) ordem = a.dataset.ordem;
  irPara(a.getAttribute("href"), a.querySelector(".fr"));
 });
-["fBusca", "fGenero", "fCat", "fPreco"].forEach(id => $(id).addEventListener("input", pgPerfumes)); $("fCli").addEventListener("input", pgClientes);
+["fBusca", "fGenero", "fCat", "fPreco"].forEach(id => $(id).addEventListener("input", pgPerfumes)); $("fCli").addEventListener("input", pgClientes); $("fRec").addEventListener("input", pgReceber);
+$("btnAtRec").onclick = () => { st("Buscando a versão mais recente…"); carregarSite(); };
 $("travaFr").innerHTML = frasco("Perfume", .72, "#7a2230", true);
-function tudo() { preparar(); desenhar(); }
+function tudo() { preparar(); prepararReceber(); desenhar(); }
 </script>
 <script>/* Site: os dados chegam criptografados (dados.bin) e só abrem com a senha. Os lançamentos vão criptografados para a pasta fila/. */
 const ITER = 200000, CHAVE_LS = "smSiteChave", GH_LS = "smSiteGH";
@@ -630,7 +679,7 @@ function listarClientes() {
  CLIENTES = [...m.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 /* O navegador guarda a página por uns minutos: confere se saiu versão nova e, se saiu, recarrega uma vez. */
-const VERSAO = "84c4745f1f44";
+const VERSAO = "a4773897f721";
 async function paginaNova() {
  try {
   const t = await (await fetch(location.pathname + location.search, { cache: "no-cache" })).text(), m = t.match(/const VERSAO = "(\w+)"/);
@@ -762,6 +811,36 @@ forms.forEach(f => f.addEventListener("submit", async e => {
  } catch (err) { msg.style.color = "var(--red)"; msg.textContent = "Não enviou: " + (err.message || err); }
  finally { btn.disabled = false; }
 }));
+/* ---------- Dar baixa ---------- */
+let devendo = null;
+const bxCor = (t, c) => { $("bxMsg").textContent = t; $("bxMsg").style.color = c || "var(--mut)"; };
+const dinheiro = v => Number.isInteger(v) ? R(v) : R2(v);
+function bxTela() {
+ const parte = $("fBaixa").modo.value === "parte", v = parte ? Number($("bxValor").value) || 0 : devendo.val, resto = Math.round((devendo.val - v) * 100) / 100;
+ $("bxParte").hidden = !parte; $("bxValor").required = $("bxVenc").required = parte;
+ $("bxOk").textContent = v > 0 ? "Confirmar " + dinheiro(v) + " recebidos" : "Confirmar";
+ if (parte && v > 0) bxCor(resto > 0 ? "Ficam " + dinheiro(resto) + " em aberto." : resto === 0 ? "Esse é o valor todo." : "O valor é maior do que a dívida.", resto < 0 ? "var(--red)" : ""); else bxCor("");
+}
+function abrirBaixa(x) {
+ if (!CHAVE && !localStorage.getItem(GH_LS)) { chaveDlg.showModal(); return; }
+ devendo = x; $("fBaixa").reset(); $("bxQuem").textContent = x.cli; $("bxOque").textContent = x.prod + " · " + dinheiro(x.val) + " · " + quando(x);
+ $("bxValor").max = x.val; $("bxVenc").value = x.venc && !vencido(x) ? x.venc : ""; bxTela();
+ const ja = lerBaixas().find(b => b.k === x.k), min = ja ? (Date.now() - ja.ts) / 6e4 : 0; $("bxOk").disabled = !!ja && min < 30;
+ if (ja) bxCor("Você já enviou esta baixa às " + new Date(ja.ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + "." + (min < 30 ? " Ela entra quando o PC ler a fila." : " Se o PC estava ligado e o Excel fechado, pode enviar de novo."), "var(--gold2)");
+ baixaDlg.showModal();
+}
+$("fBaixa").addEventListener("input", bxTela);
+$("fBaixa").addEventListener("submit", async e => {
+ e.preventDefault();
+ const x = devendo, parte = $("fBaixa").modo.value === "parte", v = parte ? Math.round(Number($("bxValor").value) * 100) / 100 : x.val;
+ if (!(v > 0) || v > x.val) return bxCor("Confira o valor recebido.", "var(--red)");
+ $("bxOk").disabled = true; bxCor("Enviando…");
+ try {
+  await enviarFila({ tipo: "baixa", criado: new Date().toISOString(), cliente: x.cli, produto: x.prod, valor: x.val, venc: x.venc, recebido: v, vencResto: v < x.val ? $("bxVenc").value : "" });
+  localStorage.setItem("smBaixas", JSON.stringify([...lerBaixas().filter(b => b.k !== x.k), { k: x.k, ts: Date.now() }]));
+  bxCor("Enviado. A planilha é atualizada em até 5 minutos, com o PC ligado e o Excel fechado.", "var(--green)"); desenhar();
+ } catch (err) { bxCor("Não enviou: " + (err.message || err), "var(--red)"); $("bxOk").disabled = false; }
+});
 carregarSite();
 </script>
 </body>
