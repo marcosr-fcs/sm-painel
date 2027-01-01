@@ -490,7 +490,7 @@ const nums = l => `<div class="nums">${l.map(([a, b, c, r]) => `<div><span>${a}<
 const VOLTAR = `<button class="bt" type="button" data-voltar><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>`;
 const baixa = p => p.margem != null && p.margem < D.margem_alerta;
 const maisVend = l => l.filter(p => p.un > 0).sort((a, b) => b.un - a.un || b.fat - a.fat), parados = l => l.filter(p => p.est > 0 && p.dias != null).sort((a, b) => b.dias - a.dias);
-const xParado = p => N(p.dias) + " dias" + (p.nunca ? "<small>nunca vendeu</small>" : "<small>sem venda</small>");
+const xParado = p => p.dias == null ? "—" : N(p.dias) + " dias" + (p.nunca ? "<small>nunca vendeu</small>" : "<small>sem venda</small>");
 
 /* ---------- Páginas ---------- */
 function pgInicio() {
@@ -530,7 +530,9 @@ function pgPerfumes() {
  }
  const b = nk($("fBusca").value), g = $("fGenero").value, c = $("fCat").value, f = $("fPreco").value, [lo, hi] = f ? f.split("-").map(Number) : [];
  const L = D.produtos.filter(p => (!b || nk(p.nome).includes(b)) && (!g || p.genero === g) && (!c || p.cat === c) && (!f || (p.preco > lo && p.preco <= hi) || (lo === 0 && p.preco === 0)));
- const o = ordem === "un" ? maisVend(L) : ordem === "dias" ? parados(L) : ordem === "nome" ? L.sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR")) : ordem === "est" ? L.sort((x, y) => y.est - x.est) : L.filter(p => p.fat > 0).sort((x, y) => ordem === "lucro" ? y.lucro - x.lucro : x.margem - y.margem);
+ /* Na busca por nome aparecem todos os que combinam; sem busca, "Parados", "Lucro" e "Margem" mostram só os que têm esse dado. */
+ const nulo = (x, y, k, d) => x[k] == null ? (y[k] == null ? 0 : 1) : y[k] == null ? -1 : (x[k] - y[k]) * d, T = f => b ? L : L.filter(f);
+ const o = ordem === "un" ? L.sort((x, y) => y.un - x.un || y.fat - x.fat || y.est - x.est) : ordem === "dias" ? T(p => p.est > 0 && p.dias != null).sort((x, y) => (y.est > 0) - (x.est > 0) || nulo(x, y, "dias", -1)) : ordem === "nome" ? L.sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR")) : ordem === "est" ? L.sort((x, y) => y.est - x.est) : ordem === "lucro" ? T(p => p.fat > 0).sort((x, y) => y.lucro - x.lucro) : T(p => p.fat > 0).sort((x, y) => nulo(x, y, "margem", 1));
  $("cont").textContent = `${N(o.length)} de ${plural(D.produtos.length, "produto", "produtos")}`;
  $("ordens").innerHTML = Object.entries(ORDENS).map(([k, x]) => `<button type="button" data-o="${k}" aria-pressed="${k === ordem}">${x[0]}</button>`).join("");
  const nb = o.filter(baixa).length;
@@ -679,7 +681,7 @@ function listarClientes() {
  CLIENTES = [...m.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
 }
 /* O navegador guarda a página por uns minutos: confere se saiu versão nova e, se saiu, recarrega uma vez. */
-const VERSAO = "a4773897f721";
+const VERSAO = "c580e9eec13c";
 async function paginaNova() {
  try {
   const t = await (await fetch(location.pathname + location.search, { cache: "no-cache" })).text(), m = t.match(/const VERSAO = "(\w+)"/);
